@@ -266,7 +266,7 @@
     <p class="lead">ご質問、不具合のご報告、ご意見をお待ちしています。日本語でも英語でもかまいません。</p>
     <div class="row" style="max-width:900px">
       <div class="panel"><div class="no">CONTACT</div><h3><a href="mailto:contact@tengaira.com" style="color:inherit">contact@tengaira.com</a></h3><p>不具合のときは、お使いの機種（iPad の型・iPhone Duo）、OS の版、縦か横か、どの面で起きたかを添えてください。</p></div>
-      <div class="panel"><div class="no">提供者</div><h3>Tengaira（Hideto Minegishi）</h3><p>Dual Wield Keyboard は App Store で、日本では 600 円、米国では $3.99 の買い切りで提供します。</p></div>
+      <div class="panel"><div class="no">提供者</div><h3>Tengaira（Hideto Minegishi）</h3><p>Dual Wield Keyboard は App Store で、日本の App Store で、600 円の買い切りで提供します。</p></div>
     </div>
   </section>
   <section data-area="S2" data-hud="SUPPORT" style="min-height:auto;">
@@ -275,8 +275,8 @@
     <div class="row" style="max-width:900px">
       <div class="panel"><div class="no">Q1 · 入れ方</div><h3>キーボードが出てきません。</h3><p>設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加 から、Dual Wield Keyboard を選んでください。そのあと、文字を打つ欄でキーボードの地球儀を長押しし、一覧から Dual Wield Keyboard を選びます。アプリの「使い方と設定の手順を見る」でも同じ手順を見られます。</p></div>
       <div class="panel"><div class="no">Q2 · フルアクセス</div><h3>「フルアクセスを許可」は入れるべきですか？</h3><p>入れなくてかまいません。このキーボードはフルアクセスを求めず、なしですべての働きが使えます。</p></div>
-      <div class="panel"><div class="no">Q3 · 左利き</div><h3>左手で打ちたい。</h3><p>キーボードの真ん中の ⇄ を押すと、左右が入れ替わります。キーボードが覚えているので、次からもそのままです。</p></div>
-      <div class="panel"><div class="no">Q4 · 変換</div><h3>よく使う言葉を覚えてくれません。</h3><p>そういう作りです。打った読みと確定した言葉を書き残さないため、変換の学習をしません。</p></div>
+      <div class="panel"><div class="no">Q3 · 左利き</div><h3>左手で打ちたい。</h3><p>かなのフリックは、左右に同じキーがあるので、どちらの親指でも打てます。ローマ字（QWERTY）の面では、キーボードの真ん中の ⇄ を押すと、左右が入れ替わります。キーボードが覚えているので、次からもそのままです。</p></div>
+      <div class="panel"><div class="no">Q4 · 変換</div><h3>よく使う言葉は覚えますか。消せますか。</h3><p>覚えます。選んだ言葉を、読みといっしょに、端末の中だけに覚えて、次から前に出します。外へは送りません。パスワード・メール・URL・数字の欄では覚えません。消すには、キーボードの真ん中の空き（か、空いている候補の場所）を 0.8 秒ほど長押しして、「学習をすべて消す」を選びます。覚えた候補を長押しすると、その 1 件だけを忘れます。</p></div>
       <div class="panel"><div class="no">Q5 · 打った字</div><h3>打った字は、どこかへ送られますか？</h3><p>送られません。キーボードは通信をせず、かな漢字変換も端末の中で行います。くわしくはプライバシーポリシーをご覧ください。</p></div>
       <div class="panel"><div class="no">Q6 · 地球儀</div><h3>キーボードの中に地球儀がありません。</h3><p>地球儀をキーボードの下に出す機種では、そちらの地球儀を使ってください。その機種では、キーボードの中には出しません。</p></div>
       <div class="panel"><div class="no">Q7 · 支払いと返金</div><h3>支払いと返金は？</h3><p>代金は App Store で払います。月額や追加の購入はありません。返金は Apple が扱うので、reportaproblem.apple.com からお申し込みください。</p></div>
@@ -401,15 +401,39 @@
       k.push(key('R', x0, 3, 270, japanese ? '空白' : 'space', 'f'), key('R', x0 + 274, 3, 797 - x0 - 274, japanese ? '改行' : 'return', 'f'));
       return k;
     }
+    // 右も左も同じフリック（I-004）: 左のパッド | 空き | 候補（真ん中）| 空き | 右のパッド。削除・空白・改行の列は外側の端
+    function leftKana() {
+      const k = [];
+      [['あ','か','さ'],['た','な','は'],['ま','や','ら'],['小','わ','、']].forEach((r, i) => r.forEach((c, j) =>
+        k.push(key('A', 62 + j * 58, i, 54, c, (i === 3 && j === 0) ? 'f one' : 'c'))));
+      k.push(key('A', 4, 0, 57, '削除', 'f'), key('A', 4, 1, 57, '空白', 'f'), key('A', 4, 2, 57, '改行', 'f', 2));
+      return k;
+    }
+    function leftDigits() {
+      const hints = { '1':'@#/&','2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz','0':'\'"()','.':',?!' };
+      const k = [];
+      [['1','2','3'],['4','5','6'],['7','8','9'],['a/A','0','.']].forEach((r, i) => r.forEach((c, j) =>
+        k.push(key('A', 62 + j * 58, i, 54, c, c === 'a/A' ? 'f' : 'c', 1, hints[c]))));
+      k.push(key('A', 4, 0, 57, '削除', 'f'), key('A', 4, 1, 57, 'space', 'f'), key('A', 4, 2, 57, 'return', 'f', 2));
+      return k;
+    }
+    // 真ん中: 候補 3 件と、下の段の切り替え（日本語は数字の面に替える 123 を足した 4 つ）
+    function middle(cands, withNumbers) {
+      const k = [];
+      for (let i = 0; i < 3; i++) k.push(key('P', 326, i, 150, cands[i] || '', cands[i] ? 'p' : 'p empty'));
+      if (withNumbers) {
+        k.push(key('P', 326, 3, 34, '🌐', 'f one'), key('P', 362, 3, 36, 'あ/A', 'f'), key('P', 400, 3, 36, '⌨︎', 'f'), key('P', 438, 3, 38, '123', 'f'));
+      } else {
+        k.push(key('P', 326, 3, 48, '🌐', 'f one'), key('P', 378, 3, 46, 'あ/A', 'f'), key('P', 428, 3, 48, '⌨︎', 'f'));
+      }
+      return k;
+    }
     function build(face, cands) {
-      if (face === 'ja-flick') return [...numbersAndCands(cands), key('C', 424, 3, 52, '⇄', 'f one'), ...kana()];
+      if (face === 'ja-flick') return [...leftKana(), ...middle(cands, true), ...kana()];
       if (face === 'ja-qwerty') return [...numbersAndCands(cands), key('C', 302, 3, 44, '⇄', 'f one'), ...qwerty(true)];
       if (face === 'en-qwerty') return [...numbersAndCands(cands), key('C', 302, 3, 44, '⇄', 'f one'), ...qwerty(false)];
-      // 英語のフリック: 数字の区画は無く、候補が左はし
-      const k = [];
-      for (let i = 0; i < 3; i++) k.push(key('L', 4, i, 150, cands[i] || '', cands[i] ? 'p' : 'p empty'));
-      k.push(key('L', 4, 3, 46, '🌐', 'f one'), key('L', 54, 3, 48, 'あ/A', 'f'), key('L', 106, 3, 48, '⌨︎', 'f'));
-      return [...k, key('C', 374, 3, 52, '⇄', 'f one'), ...digits()];
+      // 英語のフリック: 左右に同じ数字キー（押すと数字、払うと英字）。数字の区画は無い
+      return [...leftDigits(), ...middle(cands, false), ...digits()];
     }
     // 左利き用: 区画（数字・候補・入力キー）の並びを左右で逆にする。区画の中の並びは変えない（案内の準備 3 と同じ）
     function mirror(keys) {
@@ -429,7 +453,7 @@
       const cands = (b.dataset.cands || '').split(',').filter(Boolean);
       const hl = new Set((b.dataset.hl || '').split(',').filter(Boolean));
       let keys = build(b.dataset.face, cands);
-      if (b.dataset.mirror) keys = mirror(keys);
+      if (b.dataset.mirror && !keys.some(k => k.zone === 'A')) keys = mirror(keys);   // フリックの面は左右が同じなので入れ替えない
       const pct = (v, of) => (v / of * 100) + '%';
       keys.forEach(k => {
         const d = document.createElement('div');

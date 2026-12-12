@@ -261,14 +261,14 @@
 
 <main>
   <section data-area="S1" data-hud="PRIVACY" style="min-height:auto;padding-top:140px;">
-    <div class="area">PRIVACY POLICY · EFFECTIVE NOV 25, 2026</div>
+    <div class="area">PRIVACY POLICY · EFFECTIVE 2026-12-12</div>
     <h2>What you type<br>stays on your device<span class="dot">.</span></h2>
     <p class="lead">This policy covers the data handled by Dual Wield Keyboard (the app and its keyboard). Dual Wield Keyboard is provided by Tengaira (Hideto Minegishi).</p>
     <div class="row" style="max-width:900px">
       <div class="panel"><div class="no">01 · DATA WE COLLECT</div><h3>None.</h3><p>Neither the app nor the keyboard uses the network. Nothing you type, no readings, no words you pick, and no usage records ever leave your device. There are no analytics or advertising tools.</p></div>
       <div class="panel"><div class="no">02 · FULL ACCESS</div><h3>Never requested.</h3><p>The keyboard works without “Allow Full Access”, so it cannot use the network.</p></div>
-      <div class="panel"><div class="no">03 · CONVERSION</div><h3>On your device only.</h3><p>Japanese conversion runs on your device, using Mozc and the dictionary bundled with the app. Conversion doesn’t learn, and what you type and the words you pick are never stored.</p></div>
-      <div class="panel"><div class="no">04 · WHAT STAYS ON YOUR DEVICE</div><h3>Settings and game records only.</h3><p>Keyboard: the left/right swap, the typing style you chose for each screen width (flick or QWERTY), and the conversion settings files (with no learned data). App: whether you finished the first-run guide, your best time in the typing game and its split times, and which stages you cleared. None of these include anything you typed.</p></div>
+      <div class="panel"><div class="no">03 · CONVERSION</div><h3>On your device only.</h3><p>Japanese conversion runs on your device, using Mozc and the dictionary bundled with the app. Mozc itself doesn’t learn. The words you pick are remembered, with their readings, inside the keyboard only; they are never sent anywhere, and they aren’t remembered in password, email, URL, or number fields. You can erase them any time from the keyboard.</p></div>
+      <div class="panel"><div class="no">04 · WHAT STAYS ON YOUR DEVICE</div><h3>Settings, conversion learning, and game records.</h3><p>Keyboard: the left/right swap, the typing style you chose for each screen width (flick or QWERTY), the conversion settings files, and the conversion learning record (the words you picked, their readings of up to 20 characters, and how often and when you used them; up to 3,000 entries, dropped 180 days after last use, and excluded from backups). App: whether you finished the first-run guide, your best time in the typing game and its split times, and which stages you cleared. The conversion learning record contains the words you picked and their readings. None of the rest includes anything you typed.</p></div>
       <div class="panel"><div class="no">05 · THIRD PARTIES</div><h3>Nothing is shared.</h3><p>We don’t share any data with third parties. Purchases and payments happen on the App Store under Apple’s privacy policy.</p></div>
       <div class="panel"><div class="no">06 · DELETING YOUR DATA</div><h3>Delete the app, and it’s gone.</h3><p>Everything stored on your device is removed when you delete Dual Wield Keyboard. To stop using just the keyboard, remove it in Settings → General → Keyboard → Keyboards. We don’t hold any of your data, so there’s nothing to request for deletion.</p></div>
       <div class="panel"><div class="no">07 · CHANGES AND CONTACT</div><h3>Changes are posted here.</h3><p>If this policy changes, we’ll update this page and its effective date. Questions: contact@tengaira.com.</p></div>
@@ -388,15 +388,39 @@
       k.push(key('R', x0, 3, 270, japanese ? '空白' : 'space', 'f'), key('R', x0 + 274, 3, 797 - x0 - 274, japanese ? '改行' : 'return', 'f'));
       return k;
     }
+    // 右も左も同じフリック（I-004）: 左のパッド | 空き | 候補（真ん中）| 空き | 右のパッド。削除・空白・改行の列は外側の端
+    function leftKana() {
+      const k = [];
+      [['あ','か','さ'],['た','な','は'],['ま','や','ら'],['小','わ','、']].forEach((r, i) => r.forEach((c, j) =>
+        k.push(key('A', 62 + j * 58, i, 54, c, (i === 3 && j === 0) ? 'f one' : 'c'))));
+      k.push(key('A', 4, 0, 57, '削除', 'f'), key('A', 4, 1, 57, '空白', 'f'), key('A', 4, 2, 57, '改行', 'f', 2));
+      return k;
+    }
+    function leftDigits() {
+      const hints = { '1':'@#/&','2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz','0':'\'"()','.':',?!' };
+      const k = [];
+      [['1','2','3'],['4','5','6'],['7','8','9'],['a/A','0','.']].forEach((r, i) => r.forEach((c, j) =>
+        k.push(key('A', 62 + j * 58, i, 54, c, c === 'a/A' ? 'f' : 'c', 1, hints[c]))));
+      k.push(key('A', 4, 0, 57, '削除', 'f'), key('A', 4, 1, 57, 'space', 'f'), key('A', 4, 2, 57, 'return', 'f', 2));
+      return k;
+    }
+    // 真ん中: 候補 3 件と、下の段の切り替え（日本語は数字の面に替える 123 を足した 4 つ）
+    function middle(cands, withNumbers) {
+      const k = [];
+      for (let i = 0; i < 3; i++) k.push(key('P', 326, i, 150, cands[i] || '', cands[i] ? 'p' : 'p empty'));
+      if (withNumbers) {
+        k.push(key('P', 326, 3, 34, '🌐', 'f one'), key('P', 362, 3, 36, 'あ/A', 'f'), key('P', 400, 3, 36, '⌨︎', 'f'), key('P', 438, 3, 38, '123', 'f'));
+      } else {
+        k.push(key('P', 326, 3, 48, '🌐', 'f one'), key('P', 378, 3, 46, 'あ/A', 'f'), key('P', 428, 3, 48, '⌨︎', 'f'));
+      }
+      return k;
+    }
     function build(face, cands) {
-      if (face === 'ja-flick') return [...numbersAndCands(cands), key('C', 424, 3, 52, '⇄', 'f one'), ...kana()];
+      if (face === 'ja-flick') return [...leftKana(), ...middle(cands, true), ...kana()];
       if (face === 'ja-qwerty') return [...numbersAndCands(cands), key('C', 302, 3, 44, '⇄', 'f one'), ...qwerty(true)];
       if (face === 'en-qwerty') return [...numbersAndCands(cands), key('C', 302, 3, 44, '⇄', 'f one'), ...qwerty(false)];
-      // 英語のフリック: 数字の区画は無く、候補が左はし
-      const k = [];
-      for (let i = 0; i < 3; i++) k.push(key('L', 4, i, 150, cands[i] || '', cands[i] ? 'p' : 'p empty'));
-      k.push(key('L', 4, 3, 46, '🌐', 'f one'), key('L', 54, 3, 48, 'あ/A', 'f'), key('L', 106, 3, 48, '⌨︎', 'f'));
-      return [...k, key('C', 374, 3, 52, '⇄', 'f one'), ...digits()];
+      // 英語のフリック: 左右に同じ数字キー（押すと数字、払うと英字）。数字の区画は無い
+      return [...leftDigits(), ...middle(cands, false), ...digits()];
     }
     // 左利き用: 区画（数字・候補・入力キー）の並びを左右で逆にする。区画の中の並びは変えない（案内の準備 3 と同じ）
     function mirror(keys) {
@@ -416,7 +440,7 @@
       const cands = (b.dataset.cands || '').split(',').filter(Boolean);
       const hl = new Set((b.dataset.hl || '').split(',').filter(Boolean));
       let keys = build(b.dataset.face, cands);
-      if (b.dataset.mirror) keys = mirror(keys);
+      if (b.dataset.mirror && !keys.some(k => k.zone === 'A')) keys = mirror(keys);   // フリックの面は左右が同じなので入れ替えない
       const pct = (v, of) => (v / of * 100) + '%';
       keys.forEach(k => {
         const d = document.createElement('div');

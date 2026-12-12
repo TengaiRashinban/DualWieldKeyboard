@@ -273,9 +273,9 @@
   <section id="twin" data-area="00" data-hud="TWIN FIRE">
     <div class="area">TWIN FIRE · <b>DUAL WIELD</b></div>
     <h2>Like a game pad,<br>fire with both hands<span class="dot">.</span></h2>
-    <p class="lead">Your left thumb aims and picks off the word. Your right thumb fires off the letters. Grip both edges like a controller and hammer the keys with both hands.</p>
+    <p class="lead">Both thumbs fire off the letters, with the same flick keys on each side. Suggestions sit in the middle, in reach of either thumb. Grip both edges like a controller and hammer the keys with both hands.</p>
     <div class="pads">
-      <div class="pad left" data-side="left"><div class="stick"></div><div class="label">LEFT<small>AIM · PICK</small></div></div>
+      <div class="pad left" data-side="left"><div class="stick"></div><div class="label">LEFT<small>FIRE · TYPE</small></div></div>
       <div class="pad right" data-side="right"><div class="stick"></div><div class="label">RIGHT<small>FIRE · TYPE</small></div></div>
     </div>
     <p class="try">TRY IT — Tap the left or right side of the screen to fire that side's cannon. On a keyboard, use your left-hand and right-hand keys.</p>
@@ -286,9 +286,9 @@
     <h2>Hold tight.<br>Type with both thumbs<span class="dot">.</span></h2>
     <div class="split">
       <div class="points">
-        <div class="point"><h3>Keep your grip</h3><p>Typing keys and suggestions sit on the sides, by your thumbs.</p></div>
-        <div class="point"><h3>Both hands at once</h3><p>One thumb keeps typing while the other picks.</p></div>
-        <div class="point"><h3>Right- or left-handed</h3><p>Swap the sides with one key.</p></div>
+        <div class="point"><h3>Keep your grip</h3><p>Letter keys sit at both edges, by your thumbs. Suggestions sit in the middle.</p></div>
+        <div class="point"><h3>Same keys, both sides</h3><p>Flick with either thumb, and pick a suggestion with either one.</p></div>
+        <div class="point"><h3>Right- or left-handed</h3><p>Flick is the same on both sides. On the QWERTY face, swap the sides with one key.</p></div>
       </div>
     </div>
     <div class="screen big">
@@ -307,11 +307,11 @@
       <div class="panel step"><div class="no">SETUP 2 / 3</div><h3>Touch and hold 🌐, then pick it</h3>
         <p>In any text field, touch and hold the globe key, then pick Dual Wield Keyboard from the list.</p>
         <div class="goal"><span>WHEN IT WORKS</span><div class="board" data-face="en-qwerty"></div></div></div>
-      <div class="panel step"><div class="no">SETUP 3 / 3</div><h3>Left-handed? Press ⇄</h3>
-        <p>Each press of ⇄ in the middle swaps the sides. The keyboard remembers your choice.</p>
+      <div class="panel step"><div class="no">SETUP 3 / 3</div><h3>Left-handed on QWERTY? Press ⇄</h3>
+        <p>On the QWERTY face, each press of ⇄ in the middle swaps the sides. The keyboard remembers your choice. Flick is the same on both sides, so it needs no swap.</p>
         <div class="goal"><span>LEFT-HANDED</span><div class="board" data-face="en-qwerty" data-mirror="1"></div></div></div>
     </div>
-    <p class="note">No network access. No Full Access. Japanese conversion runs on your device, and nothing you type is learned.</p>
+    <p class="note">No network access. No Full Access. Japanese conversion runs on your device. The words you pick are remembered on your device only, never sent anywhere, and you can erase them any time.</p>
   </section>
 
   <section id="practice" data-area="03">
@@ -337,8 +337,8 @@
     <div class="legend">
       <div><kbd>あ/A</kbd>Japanese and English</div>
       <div><kbd>⌨︎</kbd>Flick and QWERTY</div>
-      <div><kbd>⇄</kbd>Right- and left-handed</div>
-      <div><kbd>記</kbd>Digits sit on the picking side. 記 switches to symbols.</div>
+      <div><kbd>⇄</kbd>Right- and left-handed, on the QWERTY face</div>
+      <div><kbd>123</kbd>Turns the left pad into digits. 記 switches to symbols.</div>
     </div>
   </section>
 
@@ -357,7 +357,7 @@
 
   <section id="price" class="coin" data-area="06">
     <div class="area">AREA <b>06</b> · INSERT COIN</div>
-    <div class="credit">$3.99<small> / ¥600</small></div>
+    <div class="credit">¥600<small> · one-time</small></div>
     <div class="sub">1 COIN · Buy once · No subscription<br>For iPad and iPhone Duo (OS version 27.2 or later)</div>
     <div><span class="start">COMING SOON · App Store</span></div>
   </section>
@@ -475,15 +475,39 @@
       k.push(key('R', x0, 3, 270, japanese ? '空白' : 'space', 'f'), key('R', x0 + 274, 3, 797 - x0 - 274, japanese ? '改行' : 'return', 'f'));
       return k;
     }
+    // 右も左も同じフリック（I-004）: 左のパッド | 空き | 候補（真ん中）| 空き | 右のパッド。削除・空白・改行の列は外側の端
+    function leftKana() {
+      const k = [];
+      [['あ','か','さ'],['た','な','は'],['ま','や','ら'],['小','わ','、']].forEach((r, i) => r.forEach((c, j) =>
+        k.push(key('A', 62 + j * 58, i, 54, c, (i === 3 && j === 0) ? 'f one' : 'c'))));
+      k.push(key('A', 4, 0, 57, '削除', 'f'), key('A', 4, 1, 57, '空白', 'f'), key('A', 4, 2, 57, '改行', 'f', 2));
+      return k;
+    }
+    function leftDigits() {
+      const hints = { '1':'@#/&','2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz','0':'\'"()','.':',?!' };
+      const k = [];
+      [['1','2','3'],['4','5','6'],['7','8','9'],['a/A','0','.']].forEach((r, i) => r.forEach((c, j) =>
+        k.push(key('A', 62 + j * 58, i, 54, c, c === 'a/A' ? 'f' : 'c', 1, hints[c]))));
+      k.push(key('A', 4, 0, 57, '削除', 'f'), key('A', 4, 1, 57, 'space', 'f'), key('A', 4, 2, 57, 'return', 'f', 2));
+      return k;
+    }
+    // 真ん中: 候補 3 件と、下の段の切り替え（日本語は数字の面に替える 123 を足した 4 つ）
+    function middle(cands, withNumbers) {
+      const k = [];
+      for (let i = 0; i < 3; i++) k.push(key('P', 326, i, 150, cands[i] || '', cands[i] ? 'p' : 'p empty'));
+      if (withNumbers) {
+        k.push(key('P', 326, 3, 34, '🌐', 'f one'), key('P', 362, 3, 36, 'あ/A', 'f'), key('P', 400, 3, 36, '⌨︎', 'f'), key('P', 438, 3, 38, '123', 'f'));
+      } else {
+        k.push(key('P', 326, 3, 48, '🌐', 'f one'), key('P', 378, 3, 46, 'あ/A', 'f'), key('P', 428, 3, 48, '⌨︎', 'f'));
+      }
+      return k;
+    }
     function build(face, cands) {
-      if (face === 'ja-flick') return [...numbersAndCands(cands), key('C', 424, 3, 52, '⇄', 'f one'), ...kana()];
+      if (face === 'ja-flick') return [...leftKana(), ...middle(cands, true), ...kana()];
       if (face === 'ja-qwerty') return [...numbersAndCands(cands), key('C', 302, 3, 44, '⇄', 'f one'), ...qwerty(true)];
       if (face === 'en-qwerty') return [...numbersAndCands(cands), key('C', 302, 3, 44, '⇄', 'f one'), ...qwerty(false)];
-      // 英語のフリック: 数字の区画は無く、候補が左はし
-      const k = [];
-      for (let i = 0; i < 3; i++) k.push(key('L', 4, i, 150, cands[i] || '', cands[i] ? 'p' : 'p empty'));
-      k.push(key('L', 4, 3, 46, '🌐', 'f one'), key('L', 54, 3, 48, 'あ/A', 'f'), key('L', 106, 3, 48, '⌨︎', 'f'));
-      return [...k, key('C', 374, 3, 52, '⇄', 'f one'), ...digits()];
+      // 英語のフリック: 左右に同じ数字キー（押すと数字、払うと英字）。数字の区画は無い
+      return [...leftDigits(), ...middle(cands, false), ...digits()];
     }
     // 左利き用: 区画（数字・候補・入力キー）の並びを左右で逆にする。区画の中の並びは変えない（案内の準備 3 と同じ）
     function mirror(keys) {
@@ -503,7 +527,7 @@
       const cands = (b.dataset.cands || '').split(',').filter(Boolean);
       const hl = new Set((b.dataset.hl || '').split(',').filter(Boolean));
       let keys = build(b.dataset.face, cands);
-      if (b.dataset.mirror) keys = mirror(keys);
+      if (b.dataset.mirror && !keys.some(k => k.zone === 'A')) keys = mirror(keys);   // フリックの面は左右が同じなので入れ替えない
       const pct = (v, of) => (v / of * 100) + '%';
       keys.forEach(k => {
         const d = document.createElement('div');
