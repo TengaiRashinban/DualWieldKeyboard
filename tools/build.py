@@ -146,7 +146,7 @@ en_main = '''<main>
     </div>
     <div class="legend">
       <div><kbd>あ/A</kbd>Japanese or English, on that side</div>
-      <div><kbd>⌨︎</kbd>Flick or QWERTY (one key per side)</div>
+      <div><kbd class="big">⌨︎</kbd>Flick or QWERTY (one key per side)</div>
       <div><kbd>⇄</kbd>Swaps the sides (when only one is QWERTY)</div>
       <div><kbd>123</kbd>Digits, on that side. 記 switches to symbols.</div>
       <div><kbd>#+=</kbd>Symbols, on that side (English flick)</div>

@@ -180,8 +180,7 @@
     border-radius: .75cqw; font-size: 2.5cqw; line-height: 1.1; white-space: nowrap; box-sizing: border-box;
   }
   .board .k.c { background: #fff; }
-  .board .k.f { background: #e3e3e8; font-size: 1.75cqw; }
-  .board .k.f.one { font-size: 2.5cqw; }
+  .board .k.f { background: #e3e3e8; }
   .board .k.p { background: rgba(10,132,255,.1); }
   .board .k.p.empty { background: #dcdce1; }
   .board .k.hl { background: rgba(10,132,255,.18); outline: 2px solid #0a84ff; outline-offset: -2px; color: #0a84ff; }
@@ -209,6 +208,7 @@
     display: inline-block; min-width: 48px; text-align: center; margin-right: 12px;
     background: #e3e3e8; color: #000; border-radius: 6px; padding: 4px 8px; font: 600 14px/1.2 -apple-system, sans-serif; text-shadow: none;
   }
+  .legend kbd.big { font-size: 28px; line-height: 17px; vertical-align: -5px; }   /* ⌨︎ は字形が小さいので、アプリと同じく倍 */
   .stages { margin-top: 34px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .stage {
     background: #000d; border: 3px solid #666; padding: 12px 14px; font-size: 22px; font-weight: 900;
@@ -341,7 +341,7 @@
     </div>
     <div class="legend">
       <div><kbd>あ/A</kbd>押した側を、日本語か英語に</div>
-      <div><kbd>⌨︎</kbd>フリックか QWERTY に（パッドごとに 1 つ）</div>
+      <div><kbd class="big">⌨︎</kbd>フリックか QWERTY に（パッドごとに 1 つ）</div>
       <div><kbd>⇄</kbd>左右を入れ替える（片側だけ QWERTY のとき）</div>
       <div><kbd>123</kbd>押した側のキーを数字に。「記」で記号</div>
       <div><kbd>#+=</kbd>押した側のキーを記号に（英語のフリック）</div>
@@ -453,8 +453,8 @@
       const cands = (b.dataset.cands || '').split(',').filter(Boolean);
       const hl = new Set((b.dataset.hl || '').split(',').filter(Boolean));
       let slot = 0;
-      const keys = BOARDS[b.dataset.face].map(([x, y, w, h, label, cls, hint]) => {
-        if (cls !== 'p') return { x, y, w, h, label, cls, hint };
+      const keys = BOARDS[b.dataset.face].map(([x, y, w, h, label, cls, hint, size]) => {
+        if (cls !== 'p') return { x, y, w, h, label, cls, hint, size };
         const word = cands[slot++] || '';
         return { x, y, w, h, label: word, cls: word ? 'p' : 'p empty' };
       });
@@ -465,6 +465,7 @@
         d.style.left = pct(k.x + 3, 801); d.style.top = pct(k.y + 3, 232);
         d.style.width = pct(k.w - 6, 801); d.style.height = pct(k.h - 6, 232);
         d.textContent = k.label;
+        if (k.size) d.style.fontSize = (k.size / 801 * 100) + "cqw";   // 機能キーの字の大きさは、アプリと同じ
         if (k.hint) { const s = document.createElement('small'); s.textContent = k.hint; d.appendChild(s); }
         b.appendChild(d);
       });

@@ -1,6 +1,6 @@
 // サイトのキーボードの絵の座標を、アプリの配置のコード（DuoKeyboard の DuoKeyboardCore）から書き出す。
 // アプリの並びを変えたら、DuoKeyboardCore/*.swift と一緒にビルドして走らせ、出力を tools/boards.json に置く（README）。
-// 出すのは 1 つの面につきキーの配列: [x, y, 幅, 高さ, 字, 種類, 払う字]。幅 801・高さ 232 の座標。
+// 出すのは 1 つの面につきキーの配列: [x, y, 幅, 高さ, 字, 種類, 払う字, 機能キーの字の大きさ（ほかは 0）]。幅 801・高さ 232 の座標。
 import CoreGraphics
 import Foundation
 
@@ -18,11 +18,12 @@ struct DumpBoards {
             let style: String
             switch placement.key.style {
             case .character: style = "c"
-            case .function: style = placement.key.label.count > 1 ? "f" : "f one"
+            case .function: style = "f"
             case .candidate: style = "p"
             }
             let f = placement.frame
-            return [tenth(f.minX), tenth(f.minY), tenth(f.width), tenth(f.height), placement.key.label, style, placement.key.hints.joined()]
+            let size = placement.key.style == .function ? Double(Key.functionLabelSize(placement.key.label)) : 0
+            return [tenth(f.minX), tenth(f.minY), tenth(f.width), tenth(f.height), placement.key.label, style, placement.key.hints.joined(), size]
         }
     }
 
