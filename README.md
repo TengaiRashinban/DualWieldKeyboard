@@ -27,5 +27,10 @@ support / privacy text in both languages), then rebuild from the repository root
 /Applications/Xcode.app/Contents/Developer/usr/bin/python3 -I tools/build.py
 ```
 
+The keyboard pictures use key positions exported from the app's own layout code
+(`tools/boards.json`). When the app's layout changes, build `tools/dump_boards.swift` together with
+`DuoKeyboard/DuoKeyboardCore/*.swift` (`swiftc -parse-as-library`), run it, save its output as
+`tools/boards.json`, and rebuild the pages.
+
 The mock-ups that led to this design are kept in the app repository
 (`DuoKeyboard/docs/mock/`, with a README describing the order).
