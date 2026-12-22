@@ -168,7 +168,7 @@ en_main = '''<main>
 
   <section id="price" class="coin" data-area="06">
     <div class="area">AREA <b>06</b> · INSERT COIN</div>
-    <div class="credit">¥600<small> · one-time</small></div>
+    <div class="credit">$4<small> · one-time</small></div>
     <div class="sub">1 COIN · Buy once · No subscription<br>For iPad and iPhone Duo (OS version 27.2 or later)</div>
     <div><span class="start">COMING SOON · App Store</span></div>
   </section>
@@ -208,7 +208,7 @@ sup_ja = sub_main([
 sup_en = sub_main([
  ('SUPPORT', 'SUPPORT · <b>CONTINUE?</b>', 'Questions?<br>Just ask', 'Questions, bug reports, and feedback are all welcome, in English or Japanese.',
   [('CONTACT', MAIL, 'For a bug, please include your device (which iPad, or iPhone Duo), the OS version, portrait or landscape, and which layout you were using.'),
-   ('PROVIDED BY', 'Tengaira (Hideto Minegishi)', 'Dual Wield Keyboard is a one-time purchase of ¥600 on the Japanese App Store.')], ''),
+   ('PROVIDED BY', 'Tengaira (Hideto Minegishi)', 'Dual Wield Keyboard is a one-time purchase of $4 on the App Store.')], ''),
  ('SUPPORT', 'HOW TO PLAY', 'Frequently asked questions', '',
   [('Q1 · SETUP', 'The keyboard doesn’t show up.', 'Go to Settings → General → Keyboard → Keyboards → Add New Keyboard, and choose Dual Wield Keyboard. Then, in any text field, touch and hold the globe key and pick Dual Wield Keyboard from the list. The app’s setup guide walks through the same steps.'),
    ('Q2 · FULL ACCESS', 'Should I turn on “Allow Full Access”?', 'No need. The keyboard never asks for Full Access, and every feature works without it.'),
