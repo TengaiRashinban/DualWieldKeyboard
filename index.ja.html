@@ -44,11 +44,15 @@
   .hud nav { display: flex; gap: 22px; margin-left: auto; align-items: center; }
   .hud a { color: var(--hud); text-decoration: none; }
   .hud a:hover { color: var(--sea); }
-  /* 上の帯は折り返さない。幅が足りなければ、目次から隠す（言語の切り替えは残す） */
+  .hud .store {
+    border: 2px solid var(--hud); padding: 8px 12px;
+    box-shadow: 4px 4px 0 var(--sea);
+  }
+  /* 上の帯は折り返さない。幅が足りなければ、目次から隠す（言語の切り替えと App Store は残す） */
   .hud, .hud > *, .hud nav > * { white-space: nowrap; }
-  @media (max-width: 1340px) { .hud nav > a:not(.lang) { display: none; } }
+  @media (max-width: 1340px) { .hud nav > a:not(.lang):not(.store) { display: none; } }
   @media (max-width: 720px) { .hud #hud-area, .hud .hits { display: none; } .hud { gap: 14px; padding: 12px 16px; } }
-  @media (max-width: 480px) { .hud { gap: 8px; padding: 12px 10px; font-size: 10px; letter-spacing: 0; } .hud nav { gap: 8px; } }
+  @media (max-width: 480px) { .hud { gap: 8px; padding: 12px 10px; font-size: 10px; letter-spacing: 0; } .hud nav { gap: 8px; } .hud .store { padding: 6px 6px; } }
 
   section {
     min-height: 100vh;
@@ -252,6 +256,7 @@
     <a href="#game">BONUS</a>
     <a href="#price">PRICE</a>
     <a class="lang" href="index.html" lang="en">EN</a>
+    <a class="store" href="https://apps.apple.com/jp/app/id6838662981">App Store で見る</a>
   </nav>
 </header>
 
@@ -358,6 +363,7 @@
     <div class="area">AREA <b>06</b> · INSERT COIN</div>
     <div class="credit">¥600<small> · 買い切り</small></div>
     <div class="sub">1 COIN · 買い切り · 月額なし<br>iPad・iPhone Duo（OS の版 27.2 以降）</div>
+    <div><a class="start" href="https://apps.apple.com/jp/app/id6838662981">App Store で見る</a></div>
   </section>
 </main>
 
