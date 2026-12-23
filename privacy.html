@@ -23,11 +23,12 @@
     overflow-x: hidden;
   }
   /* 地形と自機は画面に固定。文の区切りがその上を流れる */
-  #terrain, #sprites {
+  #terrain, #boards, #sprites {
     position: fixed; inset: 0; width: 100vw; height: 100vh;
     image-rendering: pixelated;
   }
   #terrain { z-index: 0; }
+  #boards { z-index: 1; pointer-events: none; }
   #sprites { z-index: 2; pointer-events: none; }
   main { position: relative; z-index: 3; }
 
@@ -242,6 +243,7 @@
 </head>
 <body>
 <canvas id="terrain"></canvas>
+<canvas id="boards"></canvas>
 <canvas id="sprites"></canvas>
 
 <header class="hud">
@@ -392,7 +394,9 @@
   // ---------- 地形（上から見た森・川・道・地上絵。縦に長い 1 枚を作って流す） ----------
   const T = document.getElementById('terrain'), tg = T.getContext('2d');
   const S = document.getElementById('sprites'), sg = S.getContext('2d');
+  const B = document.getElementById('boards'), bg = B.getContext('2d');
   const PX = 4;                      // ドット 1 つの大きさ（画面の px）
+  const FINE = 2;                    // 落ちてくるキーボードは、キーの字が読めるよう、ドットを半分の大きさにする
   let W, H, map, mapH;
 
   function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
@@ -446,8 +450,9 @@
   function resize() {
     buildMap();
     T.width = W; T.height = H; S.width = W; S.height = H;
-    T.style.width = S.style.width = W * PX + 'px';
-    T.style.height = S.style.height = H * PX + 'px';
+    B.width = W * FINE; B.height = H * FINE;
+    T.style.width = B.style.width = S.style.width = W * PX + 'px';
+    T.style.height = B.style.height = S.style.height = H * PX + 'px';
     tg.imageSmoothingEnabled = false;
   }
   addEventListener('resize', resize); resize();
@@ -459,6 +464,95 @@
   const shots = [], keys = [], sparks = [];
   // 落ちてくる的の字: 日本語のページはかな、英語のページは英字（ページの言語で分ける）
   const KANA = document.documentElement.lang === 'en' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'あかさたなはまやらわ';
+
+  // ---------- 落ちてくるキーボード（左右に分かれたこのアプリのキーボードを、小さなドット絵にした物） ----------
+  // キーの並びはアプリと同じ（tools/boards.json の ja-flick・ja-qwerty・ja-qwerty-mirror・en-flick・en-qwerty・en-split）。
+  // 真ん中の候補の幅だけは、小さく収めるために詰めてある
+  const KANA7 = {
+    あ:'..#....|######.|..#.#..|.#####.|#.##..#|#.#...#|.#..##.', か:'.#.....|####.#.|.#..#.#|.#..#.#|.#..#..|#...#..|#.##...',
+    さ:'...#...|######.|....#..|.#####.|#......|#......|.####..', た:'.#.....|####...|.#.###.|.#.....|#..#...|#.#....|#..###.',
+    な:'.#.....|####.#.|.#....#|#...#..|#...#..|..###..|..##.#.', は:'#...#..|#.#####|#...#..|#...#..|#.###..|##..##.|#.##..#',
+    ま:'...#...|######.|...#...|######.|...#...|.####..|.##..#.', や:'.#..#..|.#.###.|.##...#|##....#|..#.##.|..#....|...#...',
+    ら:'..##...|....#..|.#.....|.#.##..|.##..#.|.....#.|..###..', わ:'.#.....|####...|.#.##..|.##..#.|##...#.|.#...#.|.#.##..',
+    今:'...#...|..#.#..|.#...#.|#.###.#|.......|.#####.|....#..', 日:'.#####.|.#...#.|.#...#.|.#####.|.#...#.|.#...#.|.#####.',
+    京:'...#...|#######|.#####.|.#...#.|.#####.|...#...|.#.#.#.',
+  };
+  // 3×5 のドットの英数字（1 行 = 8 進の 1 けた）
+  const TINY = {
+    A:'25755', B:'65656', C:'34443', D:'65556', E:'74647', F:'74644', G:'34553', H:'55755', I:'72227', J:'11152', K:'55655', L:'44447',
+    M:'57755', N:'65555', O:'25552', P:'65644', Q:'25563', R:'65655', S:'34216', T:'72222', U:'55557', V:'55552', W:'55775', X:'55255', Y:'55222', Z:'71247',
+    0:'75557', 1:'26227', 2:'71747', 3:'71717', 4:'55711', 5:'74717', 6:'74757', 7:'71122', 8:'75757', 9:'75717', '.':'00002', "'":'22000', '-':'00700', '、':'00042',
+  };
+  const BW = 104, BH = 38;           // キーボード 1 枚の大きさ（細かいドット）。幅は文字キーの 4 倍
+  function makeBoard(left, right) {
+    const c = document.createElement('canvas'); c.width = BW + 2; c.height = BH + 2;
+    const g = c.getContext('2d');
+    const box = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const glyph = (ch, x, y, col) => {
+      g.fillStyle = col;
+      if (KANA7[ch]) KANA7[ch].split('|').forEach((row, j) => [...row].forEach((d, i) => { if (d === '#') g.fillRect(x + i, y + j, 1, 1); }));
+      else if (TINY[ch]) [...TINY[ch]].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row & (4 >> i)) g.fillRect(x + i, y + j, 1, 1); });
+    };
+    // 1 つのキー。'_' は機能キー（灰色、字なし）
+    const key = (ch, x, y, w, h) => {
+      box(x, y, w, h, ch === '_' ? '#9fb0c3' : '#f7fafc');
+      box(x, y + h - 1, w, 1, ch === '_' ? '#7f92a8' : '#c9d4e0');
+      const big = !!KANA7[ch];
+      if (ch !== '_') glyph(ch, x + ((w - (big ? 7 : 3)) >> 1), y + Math.max(0, (h - (big ? 7 : 5)) >> 1), '#1b2533');
+    };
+    box(2, 2, BW, BH, '#000'); box(0, 0, BW, BH, '#46566a'); box(0, 0, BW, 1, '#8ea2b8');
+    // パッド: 行ごとに [字, 幅] を外側から並べる
+    const widths = { flick: 36, qwerty: 50, split: 36 };
+    const pad = (p, x0) => p.rows.forEach((row, r) => {
+      const y0 = 1 + Math.round(r * 36 / p.rows.length), y1 = 1 + Math.round((r + 1) * 36 / p.rows.length);
+      const total = row.reduce((a, k) => a + k[1], 0), w = widths[p.kind]; let u = 0;
+      row.forEach(([ch, n]) => {
+        const a = x0 + Math.round(u / total * w), b = x0 + Math.round((u + n) / total * w); u += n;
+        key(ch, a, y0, b - a - 1, y1 - y0 - 1);
+      });
+    });
+    const lw = widths[left.kind], rw = widths[right.kind];
+    pad(left, 1); pad(right, BW - rw);
+    // 真ん中: 候補 3 段と、下の段の切り替えのキー
+    const mx = lw + 2, mw = BW - rw - lw - 4;
+    const words = mw > 24 ? (EN ? ['HELLO', 'HELP', 'HELD'] : ['今日は', '京は', '']) : ['', '', ''];
+    for (let r = 0; r < 3; r++) {
+      const y = 1 + r * 9; box(mx, y, mw, 8, r ? '#cfe3f7' : '#1A8FD8');
+      const adv = EN ? 4 : 8, tw = words[r].length * adv - 1;
+      if (words[r]) [...words[r]].forEach((ch, i) => glyph(ch, mx + ((mw - tw) >> 1) + i * adv, y + (EN ? 1 : 0), r ? '#1b2533' : '#fff'));
+      else box(mx + 3, y + 3, mw - 6 - r * 2, 2, r ? '#7fa6cc' : '#fff');   // 狭いときは、字の代わりに線
+    }
+    const n = 3, kw = Math.floor((mw + 1) / n);
+    for (let i = 0; i < n; i++) key('_', mx + i * kw, 28, (i === n - 1 ? mw - i * kw : kw - 1), 8);
+    return c;
+  }
+  const EN = document.documentElement.lang === 'en';
+  const FALLING = (() => {
+    const one = str => [...str].map(ch => [ch, ch === 'わ' ? 1.25 : ch === '、' ? 0.75 : 1]);   // かなが収まるよう、わ だけ少し広く
+    // 左のパッドの並び（機能キーは外側）。右は、字の順はそのままで、機能キーだけ反対の外側へ
+    const flick = (a, bottom) => ({
+      left: { kind: 'flick', rows: [...a.map(r => one('_' + r)), one(bottom[0])] },
+      right: { kind: 'flick', rows: [...a.map(r => one(r + '_')), one(bottom[1])] },
+    });
+    const digits = flick(['123', '456', '789'], ['___0.', '_0.__']);
+    const kana = flick(['あかさ', 'たなは', 'まやら'], ['___わ、', '_わ、__']);
+    const qwerty = { kind: 'qwerty', rows: [one('QWERTYUIOP'), one(EN ? "ASDFGHJKL'" : 'ASDFGHJKL-'), [['_', 1.5], ...one('ZXCVBNM'), ['_', 1.5]], [['_', 4.2], ['_', 2.9], ['_', 1.45], ['_', 1.45]]] };
+    if (!EN) return [makeBoard(kana.left, kana.right), makeBoard(digits.left, qwerty), makeBoard(qwerty, digits.right)];
+    return [
+      makeBoard(digits.left, digits.right), makeBoard(digits.left, qwerty),
+      makeBoard({ kind: 'split', rows: ['12345', 'QWERT', 'ASDFG', '_ZXCV', '_____'].map(one) },
+                { kind: 'split', rows: ['67890', 'YUIOP', "HJKL'", 'BNM._', '_____'].map(one) }),
+    ];
+  })();
+  const boards = [];
+  let dropped = 6, nextBoard = 0;    // 文字キー 10 個に 1 つ。1 枚目だけは、開いてすぐ見えるよう早めに出す
+  // 地形の上にじかに置いた文（黒い窓の中の文は、窓が隠すので要らない）。重なる間は、キーボードを薄くする
+  const TEXTS = [...document.querySelectorAll('h1, h2, .lead, .area, .blink, .point, .try, .note, .practice, .prompt, .legend > div, .face .no, .credit, .sub')];
+  let textRects = [];
+  function readTexts() {
+    textRects = TEXTS.map(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); })
+      .filter(r => r.width && r.bottom > 0 && r.top < innerHeight);
+  }
   let hits = 0, lastSide = 'right';
   const hitsLabel = document.getElementById('hud-hits');
   const LEFT_KEYS = new Set('`12345qwertasdfgzxcvb'.split(''));
@@ -528,7 +622,10 @@
       // 2 門が交互に撃ち続ける（左が青、右が赤）
       if (t % 9 === 0) shots.push({ side: (t / 9) % 2 ? 'left' : 'right', x: null, y: null, delay: 0 });
       // 上からキーが落ちてくる
-      if (t % 40 === 0) keys.push({ x: 8 + Math.random() * (W - 16), y: -10, ch: KANA[(Math.random() * KANA.length) | 0], hp: 3 });
+      if (t % 40 === 0 && ++dropped % 10 === 0) {
+        const half = BW / FINE / 2 + 2;
+        boards.push({ x: half + Math.random() * Math.max(0, W - half * 2), y: -12, img: FALLING[nextBoard++ % FALLING.length], hp: 12, alpha: 1 });
+      } else if (t % 40 === 0) keys.push({ x: 8 + Math.random() * (W - 16), y: -10, ch: KANA[(Math.random() * KANA.length) | 0], hp: 3 });
     }
     for (let i = shots.length - 1; i >= 0; i--) {
       const s = shots[i];
@@ -540,6 +637,28 @@
       sg.fillRect(s.x, s.y, 1, 3);
       if (s.y < -4) shots.splice(i, 1);
     }
+    // 落ちてくるキーボード（文字キーと同じ速さ。大きくて弾が当たりやすいので、壊れるまでの弾は多め）
+    bg.clearRect(0, 0, B.width, B.height);
+    if (boards.length && t % 6 === 0) readTexts();
+    for (let i = boards.length - 1; i >= 0; i--) {
+      const k = boards[i], hw = BW / FINE / 2, hh = BH / FINE / 2; k.y += 0.6;
+      const l = (k.x - hw) * PX, r = (k.x + hw) * PX, top = (k.y - hh) * PX, bottom = (k.y + hh) * PX;
+      const behind = textRects.some(q => q.left < r && q.right > l && q.top < bottom + 24 && q.bottom > top - 24);
+      k.alpha += ((behind ? 0.3 : 1) - k.alpha) * 0.15;
+      bg.globalAlpha = k.alpha;
+      bg.drawImage(k.img, Math.round((k.x - hw) * FINE), Math.round((k.y - hh) * FINE));
+      for (let j = shots.length - 1; j >= 0; j--) {
+        const s = shots[j];
+        if (s.x !== null && Math.abs(s.x - k.x) < hw && Math.abs(s.y - k.y) < hh) { shots.splice(j, 1); k.hp--; }
+      }
+      if (k.hp <= 0) {
+        for (let n = 0; n < 48; n++) sparks.push({ x: k.x + (Math.random() - .5) * hw * 2, y: k.y + (Math.random() - .5) * hh * 2, vx: (Math.random() - .5) * 3, vy: (Math.random() - .5) * 3, life: 18 });
+        boards.splice(i, 1);
+        hits++;
+        if (hitsLabel) hitsLabel.textContent = 'HIT ' + String(hits).padStart(3, '0');
+      } else if (k.y > H + 14) boards.splice(i, 1);
+    }
+    bg.globalAlpha = 1;
     sg.font = 'bold 9px "Hiragino Sans", sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
     for (let i = keys.length - 1; i >= 0; i--) {
       const k = keys[i]; k.y += 0.6;
