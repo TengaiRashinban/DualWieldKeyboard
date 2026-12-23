@@ -73,8 +73,12 @@ en_main = '''<main>
     <div class="title">
       <canvas id="logo" role="img" aria-label="DUAL WIELD"></canvas>
       <canvas id="logo2" role="img" aria-label="KEYBOARD"></canvas>
+      <h1>Dual Wield Keyboard</h1>
     </div>
-    <h1>Dual Wield Keyboard</h1>
+    <div class="cover-board" role="img" aria-label="Pictures of the keyboard: digits on the left with QWERTY on the right, and QWERTY split across both sides">
+      <div class="board" data-face="en-qwerty" data-cands="hello,help,held"></div>
+      <div class="board" data-face="en-split" data-cands="hello,help,held"></div>
+    </div>
     <p class="lead"><b class="nw">Duo or iPad: type with both hands.</b><br><span class="nw">Type with one thumb,</span> <span class="nw">pick the word with the other.</span><br><span class="nw">A firm hold,</span> <span class="nw">steady typing.</span></p>
     <div class="blink">SCROLL TO START</div>
   </section>
