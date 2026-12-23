@@ -31,7 +31,6 @@ def page(lang, title, hud, nav_prefix, main, footer, switch_href, switch_label):
     s = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', s)
     s = s.replace('<span id="hud-area">AREA 00</span>', f'<span id="hud-area">{hud}</span>')
     s = s.replace('{HOME}', nav_prefix)
-    store = 'App Store で近日公開' if lang == 'ja' else 'Coming soon to the App Store'
     nav = f'''<nav>
     <a href="{nav_prefix}#feature">FEATURE</a>
     <a href="{nav_prefix}#setup">READY</a>
@@ -40,7 +39,6 @@ def page(lang, title, hud, nav_prefix, main, footer, switch_href, switch_label):
     <a href="{nav_prefix}#game">BONUS</a>
     <a href="{nav_prefix}#price">PRICE</a>
     <a class="lang" href="{switch_href}" lang="{'en' if lang == 'ja' else 'ja'}">{switch_label}</a>
-    <span class="store">{store}</span>
   </nav>'''
     s = re.sub(r'<nav>.*?</nav>', nav, s, flags=re.S)
     s = re.sub(r'<main>.*?</main>', main.strip(), s, flags=re.S)
@@ -67,7 +65,6 @@ def footer(lang):
 
 # ---- トップ ----
 ja_main = re.search(r'<main>.*?</main>', shell, re.S).group(0)
-ja_main = ja_main.replace('<span class="start">COMING SOON · App Store で近日公開</span>', '<span class="start">COMING SOON · App Store で近日公開</span>')
 
 en_main = '''<main>
   <section id="top" data-area="00">
@@ -170,7 +167,6 @@ en_main = '''<main>
     <div class="area">AREA <b>06</b> · INSERT COIN</div>
     <div class="credit">$3.99<small> · one-time</small></div>
     <div class="sub">1 COIN · Buy once · No subscription<br>For iPad and iPhone Duo (OS version 27.2 or later)</div>
-    <div><span class="start">COMING SOON · App Store</span></div>
   </section>
 </main>'''
 
